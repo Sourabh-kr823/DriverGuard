@@ -1,15 +1,4 @@
-"""
-utils/camera.py
-────────────────
-Opens a camera source and returns an object with the cv2.VideoCapture
-interface (isOpened / read / release).
 
-Supported sources
-    "picamera" / "picamera:N"  → Raspberry Pi CSI camera N via picamera2
-    /dev/videoN, /dev/v4l/...  → V4L2 device (USB webcam)
-    int                        → OpenCV device index (V4L2 on Linux)
-    anything else              → passed to cv2.VideoCapture (file / RTSP URL)
-"""
 import os
 import re
 import sys
@@ -19,14 +8,12 @@ from loguru import logger
 
 
 class PiCamera:
-    """Minimal cv2.VideoCapture-compatible wrapper around picamera2."""
 
     def __init__(self, index: int, width: int, height: int, fps: int):
         self._cam = None
         try:
             from picamera2 import Picamera2
             self._cam = Picamera2(index)
-            # libcamera "RGB888" is stored B,G,R — exactly what OpenCV expects
             config = self._cam.create_video_configuration(
                 main={"size": (width, height), "format": "RGB888"},
                 controls={"FrameRate": fps},
@@ -60,14 +47,11 @@ class PiCamera:
 
 
 def open_capture(source, width: int = 640, height: int = 480, fps: int = 30):
-    """Open `source` and apply the requested resolution / frame rate."""
     if isinstance(source, str) and source.startswith("picamera"):
         _, _, idx = source.partition(":")
         return PiCamera(int(idx or 0), width, height, fps)
 
     if isinstance(source, str) and source.startswith("/dev/"):
-        # pip OpenCV can't open V4L2 devices by name — resolve the
-        # /dev/v4l/by-id symlink to /dev/videoN and use the index
         node = os.path.realpath(source)
         m = re.fullmatch(r"/dev/video(\d+)", node)
         if m:

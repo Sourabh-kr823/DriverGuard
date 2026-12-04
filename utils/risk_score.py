@@ -1,38 +1,4 @@
-"""
-utils/risk_score.py
-────────────────────
-Standalone, stateless risk-score computation.
 
-Keeps the math completely separate from I/O so it can be unit-tested
-in isolation and reused by any module (AlertManager, dashboard, etc.).
-
-Risk score formula
-──────────────────
-    score = w_ear  * ear_component(ear, eye_frames)
-           + w_mar  * mar_component(mar, yawn_frames)
-           + w_head * head_component(yaw, pitch)
-
-Each component is normalised to [0.0, 1.0].
-
-    Level   score range
-    ──────────────────
-    low       [0.00, 0.35)
-    moderate  [0.35, 0.65)
-    high      [0.65, 1.00]
-    (or high if eye_frames ≥ ear_consec regardless of score)
-
-Usage
-─────
-    from utils.risk_score import RiskScorer
-
-    scorer = RiskScorer()          # default thresholds
-    result = scorer.compute(
-        ear=0.18, mar=0.45,
-        yaw=12.0, pitch=5.0,
-        eye_frames=16, yawn_frames=3,
-    )
-    print(result.level, result.score)   # high  0.742
-"""
 
 from __future__ import annotations
 from dataclasses import dataclass
@@ -146,10 +112,6 @@ class RiskScorer:
     # ── Components ────────────────────────────────────────────────────────────
 
     def _ear_component(self, ear: float, eye_frames: int) -> float:
-        """
-        Rises from 0 as EAR drops below threshold, scaled by
-        how many consecutive frames the eyes have been closed.
-        """
         if ear >= self.ear_thresh:
             return 0.0
         raw = (self.ear_thresh - ear) / self.ear_thresh          # 0 → 1
@@ -157,9 +119,6 @@ class RiskScorer:
         return raw * frame_scale
 
     def _mar_component(self, mar: float, yawn_frames: int) -> float:
-        """
-        Rises from 0 as MAR exceeds threshold, scaled by yawn frame count.
-        """
         if mar <= self.mar_thresh:
             return 0.0
         raw = min(1.0, (mar - self.mar_thresh) / self.mar_thresh)
@@ -167,10 +126,6 @@ class RiskScorer:
         return raw * frame_scale
 
     def _head_component(self, yaw: float, pitch: float) -> float:
-        """
-        Linear ramp from 0 at 50% of limit to 1 at 100% of limit.
-        Takes the max of yaw and pitch components.
-        """
         def _ramp(val: float, limit: float) -> float:
             half = limit * 0.5
             if abs(val) <= half:
