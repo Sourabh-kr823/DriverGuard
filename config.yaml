@@ -3,7 +3,7 @@ system:
 
 cameras:
   dms:
-    source: "picamera"   # Pi CSI camera (imx708 NoIR) — driver-facing, works with IR at night
+    source: "picamera"   
     width: 640
     height: 480
     fps: 20
@@ -38,12 +38,12 @@ dms:
 road:
   model_path: "models/pothole_yolo11n_416_ncnn_model"   # YOLO11n, pothole-only
   imgsz: 416
-  confidence_threshold: 0.50     # used when per_class_thresholds is false (paper benchmarks)
-  iou_threshold: 0.35            # NEW: tighter NMS -> fewer duplicate boxes
-  per_class_thresholds: true     # runtime per-class conf (pothole 0.35)
-  temporal_confirmation: true    # NEW: require a hazard across several frames before it counts
-  confirm_frames: 2              # must appear in at least this many (halved for 15fps + skip)
-  confirm_window: 4              # ...of the last this-many frames
+  confidence_threshold: 0.50    
+  iou_threshold: 0.35       
+  per_class_thresholds: true    
+  temporal_confirmation: true    
+  confirm_frames: 2              
+  confirm_window: 4              
   classes:
     0: "pothole"
   severity:
@@ -61,29 +61,29 @@ gps:
 
 # ── NEW: Predictive proximity alert ───────────────────────
 proximity_alert:
-  radius_metres: 80        # warn when hazard within this distance
-  ahead_degrees: 70        # +/- heading tolerance to count as "ahead"
-  cooldown_seconds: 4      # min seconds between same-hazard alerts
-  display_seconds: 6       # how long alert stays on dashboard
-  osm_enabled: true        # Layer 2: OpenStreetMap road surface check
-  osm_cooldown_s: 30       # query OSM at most every N seconds
-  min_speed_kmh: 3.0       # don't alert when parked
+  radius_metres: 80        
+  ahead_degrees: 70        
+  cooldown_seconds: 4      
+  display_seconds: 6       
+  osm_enabled: true        
+  osm_cooldown_s: 30     
+  min_speed_kmh: 3.0      
 
 # ── NEW: Dual-channel voice alerts ────────────────────────
 voice_alert:
   enabled: true
-  rate_normal: 148         # words per minute (normal tier)
+  rate_normal: 148        
   rate_severe: 205         # faster for severe alerts (risk >= 70%)
   volume_normal: 0.9
   volume_severe: 1.0
-  cooldown_driver: 10.0    # seconds between driver alerts
-  cooldown_road: 6.0       # seconds between road alerts
-  cooldown_severe: 7.0     # seconds between severe alerts
+  cooldown_driver: 10.0    
+  cooldown_road: 6.0       
+  cooldown_severe: 7.0     
 
 alert:
   buzzer_gpio_pin: 17
-  buzzer_duration_ms: 200        # length of each startup beep
-  startup_beeps: 2               # beeps when DriverGuard starts (0 = silent)
+  buzzer_duration_ms: 200       
+  startup_beeps: 2            
   audio_alert: false
   dashboard_host: "0.0.0.0"
   dashboard_port: 5000
@@ -92,9 +92,9 @@ alert:
     moderate: 0.65
   speed_risk:
     enabled: true
-    low_speed_kmh: 40      # at/below this: no amplification
-    high_speed_kmh: 80     # at/above this: full amplification
-    max_factor: 1.35       # risk multiplier at high speed
+    low_speed_kmh: 40     
+    high_speed_kmh: 80     
+    max_factor: 1.35      
 
 database:
   path: "data/logs/driver_guard_events.db"
