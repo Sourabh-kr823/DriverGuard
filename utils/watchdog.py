@@ -1,24 +1,4 @@
-"""
-utils/watchdog.py
-──────────────────
-Thread watchdog — monitors registered threads and restarts them
-if they die unexpectedly.
 
-Each watched thread must call `watchdog.heartbeat(name)` regularly.
-If a thread misses heartbeats for longer than `timeout_sec`, the
-watchdog calls the registered restart_fn and logs the event.
-
-Usage
-─────
-    from utils.watchdog import Watchdog
-
-    wd = Watchdog(timeout_sec=10)
-    wd.register("DMS", restart_fn=start_dms_thread)
-    wd.start()
-
-    # Inside the DMS thread loop:
-    wd.heartbeat("DMS")
-"""
 
 import threading
 import time
@@ -43,12 +23,6 @@ class _WatchEntry:
 # ─── Watchdog ─────────────────────────────────────────────────────────────────
 
 class Watchdog:
-    """
-    Parameters
-    ----------
-    timeout_sec     Default seconds without heartbeat before restart.
-    check_interval  How often the watchdog polls (seconds).
-    """
 
     def __init__(self, timeout_sec: float = 10.0, check_interval: float = 2.0):
         self.default_timeout = timeout_sec
@@ -67,16 +41,7 @@ class Watchdog:
         timeout_sec:  Optional[float]    = None,
         max_restarts: int                = 5,
     ):
-        """
-        Register a thread to watch.
-
-        Parameters
-        ----------
-        name         Unique thread name (same string used in heartbeat calls).
-        restart_fn   Callable that re-launches the thread (called on timeout).
-        timeout_sec  Override the default timeout for this thread.
-        max_restarts Stop restarting after this many attempts.
-        """
+        
         with self._lock:
             self._entries[name] = _WatchEntry(
                 name         = name,
@@ -95,10 +60,6 @@ class Watchdog:
     # ── Heartbeat ─────────────────────────────────────────────────────────────
 
     def heartbeat(self, name: str):
-        """
-        Called by a watched thread to signal it is alive.
-        Should be called at least once per timeout_sec inside the thread loop.
-        """
         with self._lock:
             if name in self._entries:
                 self._entries[name].last_beat = time.time()
@@ -154,7 +115,6 @@ class Watchdog:
     # ── Status ────────────────────────────────────────────────────────────────
 
     def status(self) -> dict:
-        """Return health status of all watched threads."""
         now = time.time()
         with self._lock:
             return {
