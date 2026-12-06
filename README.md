@@ -333,9 +333,9 @@ DriverGuard is a final-year group project of the Department of Computer Science 
 | Name | GitHub | Role |
 |------|--------|------|
 | Sourabh Kumar | [@Sourabh-kr823](https://github.com/Sourabh-kr823) | Lead — Road detection pipeline, YOLO11 model training |
-| Vaibhav Gupta | [@vaibhavgupta4621](https://github.com/vaibhavgupta4621) | Driver monitoring pipeline, EAR/MAR computation |
+| Vaibhav Gupta | [@vaibhavgupta4621](https://github.com/vaibhavgupta4621) | Backend and Risk Fusion Engine |
 | Saumya Raj | [@saumyaraj1925](https://github.com/saumyaraj1925) | Live web dashboard, frontend |
-| Sumit Kumar | [@sumitkumar93041](https://github.com/sumitkumar93041) | Backend and Risk Fusion Engine |
+| Sumit Kumar | [@sumitkumar93041](https://github.com/sumitkumar93041) | Driver monitoring pipeline, EAR/MAR computation|
 
 **Guide:** Dr. Arun Kumar D R, Department of Computer Science and Engineering, SJB Institute of Technology, Bengaluru
 
