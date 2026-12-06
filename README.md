@@ -322,7 +322,6 @@ EAR and MAR thresholds are set by the per-driver calibration at start-up; all va
 - More labelled Indian road images, including night and rain
 - Infrared illumination for night-time driver monitoring
 - Phone-use detection
-- Tune the fusion weights with an ablation study
 
 ---
 
